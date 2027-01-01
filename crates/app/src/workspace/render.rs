@@ -139,9 +139,8 @@ impl Render for Workspace {
             .size_full()
             .flex()
             .flex_col()
-            // Under a translucent material the frame is drawn with a grain instead, which keeps
-            // the material's gradient from showing as bands (`grain.rs`, #1164).
-            .when(!theme::mica(), |d| d.bg(theme::frame()))
+            // Keep the low-cost translucent sheen visible over Mica as well as opaque themes.
+            .bg(theme::frame_fill())
             .text_color(theme::text())
             .ui_font()
             .text_size(theme::fs_14())
@@ -462,6 +461,9 @@ impl Workspace {
             .relative()
             .flex()
             .flex_col()
+            .bg(theme::glass_scrim())
+            .border_r_1()
+            .border_color(theme::glass_line())
             .child(self.sidebar.clone());
         // Settings and Recycle Bin pages replace the panes; the sidebar stays.
         let content = match self.render_settings_page(window, cx) {
@@ -768,6 +770,11 @@ impl Workspace {
                 .flex_none()
         };
         strip
+            .when(!in_title, |d| {
+                d.bg(theme::glass_scrim())
+                    .border_b_1()
+                    .border_color(theme::glass_line())
+            })
             .when(edges.overflow && !in_title, |d| {
                 d.child(Self::strip_scroll_button(part, false, edges.back, cx))
             })

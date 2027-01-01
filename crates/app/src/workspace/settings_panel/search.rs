@@ -395,7 +395,7 @@ fn results_list(
         .flex()
         .flex_col()
         .rounded(theme::r_8())
-        .bg(theme::card())
+        .bg(theme::card_fill())
         .border_1()
         .border_color(theme::line())
         .overflow_hidden()

@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Arke"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Arke explore"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Arke explore</h1>
 
 <p align="center"><b>Проводник для Windows, который никогда не зависает.</b><br>
 Отрисовка на GPU, написан на Rust, один небольшой exe.</p>

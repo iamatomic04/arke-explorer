@@ -350,7 +350,7 @@ impl Render for Explorer {
                     .mr(self.paper_margin_right())
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
-                    .bg(theme::paper())
+                    .bg(theme::paper_fill())
                     .shadow(theme::elev_2())
                     .children(super::backdrop::layer(window, cx))
                     // Split view: the active side's paper is faintly tinted too, under its rows,
@@ -661,7 +661,7 @@ impl Explorer {
                 .size_full()
                 .flex()
                 .rounded(theme::r_paper())
-                .bg(theme::paper())
+                .bg(theme::paper_fill())
                 .shadow(theme::elev_2())
                 .children(contents)
                 .child(self.preview_resize_handle(true, cx))

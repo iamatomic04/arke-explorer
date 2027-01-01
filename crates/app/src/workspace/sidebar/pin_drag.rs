@@ -204,8 +204,11 @@ impl Render for PinPreview {
                 .rounded(lerp(radius.1, radius.0, k))
                 // Opaque under the hover wash: it floats over rows, and a shadow under a
                 // see-through surface would darken it.
-                .bg(theme::frame_solid())
-                .shadow(theme::elev_float())
+                .bg(theme::drag_fill())
+                .shadow(theme::elev_drag())
+                .when(theme::liquid_glass(), |d| {
+                    d.border_1().border_color(theme::drag_line())
+                })
                 .ui_font()
                 .text_color(theme::text())
                 .child(div().absolute().top_0().left_0().size_full().bg(theme::wash_strong()))

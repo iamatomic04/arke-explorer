@@ -1394,7 +1394,7 @@ impl Explorer {
             .items_center()
             .justify_center()
             .rounded(theme::r_12())
-            .bg(theme::card())
+            .bg(theme::card_fill())
             .border_1()
             .border_color(theme::line())
             .shadow(theme::elev_1())

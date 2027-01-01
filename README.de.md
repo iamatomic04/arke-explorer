@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke-Logo"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Logo von Arke explore"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Arke explore</h1>
 
 <p align="center"><b>Ein Dateimanager für Windows, der nie hängt.</b><br>
 GPU-gerendert, in Rust geschrieben, eine kleine exe.</p>

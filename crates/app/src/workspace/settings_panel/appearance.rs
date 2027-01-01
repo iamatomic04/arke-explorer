@@ -64,11 +64,12 @@ pub(super) fn theme(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement 
 }
 
 /// The dark themes: near-black, the gray of Arke 0.4, and pure black.
-pub(super) fn dark_style_options() -> [(DarkShade, Cow<'static, str>); 3] {
+pub(super) fn dark_style_options() -> [(DarkShade, Cow<'static, str>); 4] {
     [
         (DarkShade::Black, t!("settings.theme_dark")),
         (DarkShade::Gray, t!("settings.theme_gray")),
         (DarkShade::Pure, t!("settings.theme_pure_black")),
+        (DarkShade::LiquidGlass, t!("settings.theme_liquid_glass")),
     ]
 }
 
@@ -95,7 +96,7 @@ pub(super) fn dark_style(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
 
 pub(super) fn file_icons_options() -> [(FileIcons, Cow<'static, str>); 2] {
     [
-        (FileIcons::Arke, Cow::Borrowed("Arke")),
+        (FileIcons::Arke, Cow::Borrowed("Arke explore")),
         (FileIcons::System, t!("settings.file_icons_system")),
     ]
 }

@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke 로고"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke explore 로고"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Arke explore</h1>
 
 <p align="center"><b>멈추지 않는 Windows용 파일 탐색기.</b><br>
 GPU 렌더링, Rust로 작성, 작은 exe 하나.</p>

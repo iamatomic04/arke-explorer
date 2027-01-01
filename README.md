@@ -1,9 +1,14 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke explore logo"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Arke explore</h1>
 
 <p align="center"><b>A file explorer for Windows that never freezes.</b><br>
 GPU-rendered, written in Rust, one small exe.</p>
+
+> **Fork & Credits / Bản cải tiến:**
+> Dự án này là bản cải tiến giao diện **Liquid Glass** (kèm tách riêng mode `Liquid Glass` và `Dark`) dựa trên mã nguồn gốc **Arke** của tác giả **[Koimsurai](https://github.com/Koimsurai)** — Repository gốc: **<https://github.com/Koimsurai/Arke>**.
+>
+> *This repository is an enhanced UI fork (**Arke explore**) adding a **Liquid Glass** theme mode, based on the original [Arke](https://github.com/Koimsurai/Arke) project by [Koimsurai](https://github.com/Koimsurai). Licensed under AGPL-3.0; original `LICENSE`, `NOTICE`, and `TRADEMARK.md` are preserved.*
 
 <p align="center"><a href="https://arke.page"><b>arke.page</b></a> · <a href="https://arke.page/docs">Guides</a></p>
 

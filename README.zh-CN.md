@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke 标志"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke explore 标志"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">Arke explore</h1>
 
 <p align="center"><b>永远不卡的 Windows 文件管理器。</b><br>
 GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>

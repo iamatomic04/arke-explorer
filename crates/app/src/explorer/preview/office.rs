@@ -1337,7 +1337,7 @@ fn slide_card_at(
         .rounded(theme::r_8())
         .border_1()
         .border_color(theme::line())
-        .bg(theme::card())
+        .bg(theme::card_fill())
         .when(large, |d| d.shadow(theme::elev_float()))
         .overflow_y_scroll()
         .track_scroll(scroll)
@@ -1476,7 +1476,7 @@ fn slide_text(slide: &Slide, select: &TextSelect) -> AnyElement {
         .rounded(theme::r_8())
         .border_1()
         .border_color(theme::line())
-        .bg(theme::card())
+        .bg(theme::card_fill())
         .ui_font()
         .text_color(theme::text());
     if slide.title.is_empty() && slide.lines.is_empty() {

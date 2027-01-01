@@ -27,7 +27,12 @@ pub fn field_frame(focused: bool) -> Div {
             d.bg(theme::surface()).border_color(theme::signal_line())
         })
         .when(!focused, |d| {
-            d.bg(theme::wash()).border_color(theme::line())
+            if theme::liquid_glass() {
+                d.bg(theme::glass_input_fill())
+                    .border_color(theme::glass_input_line())
+            } else {
+                d.bg(theme::wash()).border_color(theme::line())
+            }
         })
 }
 
@@ -41,6 +46,16 @@ pub fn field(input: &Entity<TextInput>, window: &Window, cx: &App) -> Div {
 /// so an empty box sits quietly in its bar. The path bar wears the same, so the two read as the
 /// same kind of field.
 pub fn search_field(focused: bool, typed: bool) -> (Rgba, Rgba) {
+    if theme::liquid_glass() {
+        return (
+            theme::glass_input_fill(),
+            if focused {
+                theme::signal_line()
+            } else {
+                theme::glass_input_line()
+            },
+        );
+    }
     if focused {
         (theme::surface(), theme::signal_line())
     } else if typed {

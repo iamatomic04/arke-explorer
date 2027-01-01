@@ -166,9 +166,10 @@ impl RenderOnce for Card {
                 .flex()
                 .flex_col()
                 .rounded(theme::r_8())
-                .bg(theme::card())
+                .bg(theme::card_fill())
                 .border_1()
-                .border_color(theme::line())
+                .border_color(theme::glass_line())
+                .shadow(theme::glass_edge())
                 .overflow_hidden()
                 .children(rows),
         );

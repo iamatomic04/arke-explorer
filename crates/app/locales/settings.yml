@@ -401,6 +401,24 @@ settings.theme_pure_black:
   uk: Чисто чорна
   sk: Čistá čierna
   cs: Čistě černá
+settings.theme_liquid_glass:
+  en: Liquid Glass
+  zh-TW: Liquid Glass
+  zh-CN: Liquid Glass
+  de: Liquid Glass
+  es: Liquid Glass
+  pt-BR: Liquid Glass
+  ja: Liquid Glass
+  ru: Liquid Glass
+  fr: Liquid Glass
+  ko: Liquid Glass
+  th: Liquid Glass
+  vi: Liquid Glass
+  it: Liquid Glass
+  pl: Liquid Glass
+  uk: Liquid Glass
+  sk: Liquid Glass
+  cs: Liquid Glass
 settings.pure_black_note:
   en: "Leaves out the window background and tint"
   zh-TW: "不套用背景質感與背景色調"

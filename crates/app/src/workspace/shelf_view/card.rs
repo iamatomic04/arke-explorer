@@ -365,7 +365,7 @@ impl Sidebar {
             .rounded(theme::r_12())
             .border_1()
             .border_color(theme::line())
-            .bg(theme::paper())
+            .bg(theme::paper_fill())
             .shadow(theme::elev_1())
             .map(|d| match room {
                 Room::Column if items > 0 => d.flex_initial().min_h(least).max_h(relative(0.5)),

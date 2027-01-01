@@ -714,11 +714,12 @@ scaled!(icon_sm, 12.);
 // --- Radii: outer - padding = inner ---
 
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
-scaled!(r_4, 4.);
+// A softer, more liquid curve than the old 4 px corners.
+scaled!(r_4, 6.);
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
-scaled!(r_8, 8.);
+scaled!(r_8, 10.);
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
-scaled!(r_12, 12.);
+scaled!(r_12, 14.);
 /// Pills, progress bars.
 pub const R_FULL: Pixels = px(999.);
 /// Line height (relative to the font size) for text in a box shorter than the default line
@@ -778,7 +779,7 @@ pub fn type_page_title<E: gpui::Styled>(el: E) -> E {
         .text_color(text())
 }
 
-/// A window's or a hero's title (Properties, About's "Arke"): 20 px semibold.
+/// A window's or a hero's title (Properties, About's "Arke explore"): 20 px semibold.
 pub fn type_window_title<E: gpui::Styled>(el: E) -> E {
     el.text_size(fs_20())
         .font_weight(FW_STRONG)
@@ -1008,6 +1009,8 @@ pub enum DarkStyle {
     /// #000000 ([`PURE`]). Nothing may lighten it, so while it shows there is no material and no
     /// background tint, and the frame is the paper's color.
     Pure,
+    /// Aurora glass over the near-black palette.
+    LiquidGlass,
 }
 
 impl DarkStyle {
@@ -1016,6 +1019,7 @@ impl DarkStyle {
             Self::Black => &DARK,
             Self::Gray => &GRAY,
             Self::Pure => &PURE,
+            Self::LiquidGlass => &DARK,
         }
     }
 }
@@ -1533,7 +1537,7 @@ pub fn set_dark_style(style: DarkStyle) -> bool {
 
 fn dark_style() -> DarkStyle {
     let stored = DARK_STYLE.load(Ordering::Relaxed);
-    [DarkStyle::Gray, DarkStyle::Pure]
+    [DarkStyle::Gray, DarkStyle::Pure, DarkStyle::LiquidGlass]
         .into_iter()
         .find(|style| *style as u8 == stored)
         .unwrap_or_default()
@@ -1544,13 +1548,18 @@ pub fn pure_black() -> bool {
     is_dark() && dark_style() == DarkStyle::Pure
 }
 
+/// Whether Aurora Liquid Glass is the selected dark style.
+pub fn liquid_glass() -> bool {
+    is_dark() && dark_style() == DarkStyle::LiquidGlass
+}
+
 fn dark_palette() -> &'static Palette {
     dark_style().palette()
 }
 
 fn dark_shade() -> &'static DarkShade {
     match dark_style() {
-        DarkStyle::Black => &BLACK_SHADE,
+        DarkStyle::Black | DarkStyle::LiquidGlass => &BLACK_SHADE,
         DarkStyle::Gray => &GRAY_SHADE,
         DarkStyle::Pure => &PURE_SHADE,
     }
@@ -1621,11 +1630,36 @@ pub fn frame_solid() -> Rgba {
     mix(ground(), signal(), p().frame_tint)
 }
 
+/// Aurora glass behind the sidebar and top bar. Pure black is the only flat frame; other themes
+/// use a three stop gradient with enough transparency to keep the glass feeling light.
+pub fn frame_fill() -> gpui::Background {
+    if !liquid_glass() {
+        return frame().into();
+    }
+    gpui::linear_gradient(
+        135.,
+        gpui::linear_color_stop(alpha(hex(0x5b3df5), 0.82), 0.),
+        gpui::linear_color_stop(alpha(hex(0xf06fa8), 0.82), 1.),
+    )
+}
+
+/// A vertical glass sheen from `top` to `bottom` (0 to 1): one cheap GPU gradient, no blur.
+fn glass_sheen(top: Rgba, bottom: Rgba) -> gpui::Background {
+    gpui::linear_gradient(
+        180.,
+        gpui::linear_color_stop(top, 0.),
+        gpui::linear_color_stop(bottom, 1.),
+    )
+}
+
 /// The highlight of the active tab in the sidebar: the paper, as if the list showed through, or
 /// the neutral selection when the frame is the paper already and the paper wouldn't show on it. In the dark theme the paper is only a step above
 /// the frame, so the active tab hardly stood out from the others (#1150): it is lifted a little
 /// toward the ink ([`HERE_LIFT_DARK`]), about as far as the selection is from the paper.
 pub fn here_fill() -> Rgba {
+    if liquid_glass() {
+        return alpha(hex(WHITE), 0.24);
+    }
     if frame_is_paper() {
         return selection();
     }
@@ -1646,11 +1680,49 @@ const HERE_LIFT_DARK: f32 = 0.07;
 /// The edge of [`here_fill`]: the hairline in the light theme; a little stronger in the dark one
 /// (12% ink, the hairline's 8%), so the active tab's outline shows on the dark frame (#1150).
 pub fn here_line() -> Rgba {
+    if liquid_glass() {
+        return alpha(hex(WHITE), 0.35);
+    }
     if is_dark() {
         alpha(p().ink, 0.12)
     } else {
         line()
     }
+}
+
+/// A restrained outline for cards and glass boundaries: a clear light edge in dark mode and a
+/// soft ink edge against light glass.
+pub fn glass_line() -> Rgba {
+    if !liquid_glass() {
+        return line();
+    }
+    if is_dark() {
+        alpha(hex(WHITE), 0.38)
+    } else {
+        alpha(p().ink, 0.16)
+    }
+}
+
+/// A low-cost scrim behind navigation surfaces, keeping their labels readable over Aurora.
+pub fn glass_scrim() -> Rgba {
+    if !liquid_glass() {
+        return clear();
+    }
+    if is_dark() {
+        alpha(hex(0x0a0a28), 0.18)
+    } else {
+        alpha(hex(0xdbeafe), 0.18)
+    }
+}
+
+/// Translucent fill for search and path inputs in Liquid Glass.
+pub fn glass_input_fill() -> Rgba {
+    alpha(hex(0x0e0c24), 0.72)
+}
+
+/// Fine white edge around a Liquid Glass input, bright enough over the Aurora strip.
+pub fn glass_input_line() -> Rgba {
+    alpha(hex(WHITE), 0.28)
 }
 
 /// Paper (list, preview): a translucent layer over the material under Mica (like WinUI's Layer), solid surface otherwise.
@@ -1672,6 +1744,15 @@ pub fn paper() -> Rgba {
         base,
         over_material(PAPER_OVER_MICA[usize::from(is_dark())], ACRYLIC_PAPER_COVER),
     )
+}
+
+/// Paper's glass fill: [`paper`] with a soft light from above. Pure black stays flat black;
+/// translucent paper keeps its alpha so Mica still shows through.
+pub fn paper_fill() -> gpui::Background {
+    if !liquid_glass() {
+        return paper().into();
+    }
+    alpha(hex(0x0a0a28), 0.52).into()
 }
 
 /// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): a
@@ -1702,7 +1783,37 @@ pub fn list_selection(focused: bool) -> Rgba {
 /// What follows the pointer while something is dragged: the overlay, lifted off the page, in the
 /// interface's font.
 pub fn lifted<E: UiFont>(element: E) -> E {
-    element.bg(overlay()).shadow(elev_float()).ui_font()
+    element.bg(drag_fill()).shadow(elev_drag()).ui_font()
+}
+
+/// The translucent surface used by drag ghosts. Other themes retain their original overlay.
+pub fn drag_fill() -> Rgba {
+    if liquid_glass() {
+        alpha(hex(0x121030), 0.78)
+    } else {
+        overlay()
+    }
+}
+
+/// One pixel border color for a Liquid Glass drag ghost.
+pub fn drag_line() -> Rgba {
+    if liquid_glass() {
+        alpha(hex(WHITE), 0.32)
+    } else {
+        clear()
+    }
+}
+
+/// Float shadow with the requested bright edge on a Liquid Glass drag ghost.
+pub fn elev_drag() -> Vec<BoxShadow> {
+    if !liquid_glass() {
+        return elev_float();
+    }
+    vec![
+        drop_shadow(alpha(p().veil, 0.22), 1., 2.),
+        drop_shadow(alpha(p().veil, 0.18), 3., 6.),
+        inner_hairline(alpha(hex(WHITE), 0.32)),
+    ]
 }
 
 /// Settings cards: on the paper, slightly lighter (like Windows 11 Settings cards). Border uses `line()`.
@@ -1712,8 +1823,9 @@ pub fn preview_sheet<E: gpui::Styled>(element: E) -> E {
     element
         .rounded(r_8())
         .border_1()
-        .border_color(line())
-        .bg(card())
+        .border_color(glass_line())
+        .bg(card_fill())
+        .shadow(glass_edge())
 }
 
 /// A part of a rounded frame that is drawn in several, one below the other: the sides, and the
@@ -1732,15 +1844,42 @@ pub fn framed_part<E: gpui::Styled>(element: E, first: bool, last: bool) -> E {
 /// The fill of a card (a group of settings, a panel) on the paper.
 pub fn card() -> Rgba {
     if is_dark() {
-        alpha(hex(0xffffff), 0.045)
+        alpha(hex(0xffffff), if liquid_glass() { 0.06 } else { 0.045 })
     } else {
         alpha(hex(0xffffff), 0.8)
     }
 }
+/// A card's glass fill: translucent, with a soft sheen lighter at the top. Pure black keeps the
+/// flat [`card`] wash.
+pub fn card_fill() -> gpui::Background {
+    if !liquid_glass() {
+        return card().into();
+    }
+    let (top, bottom) = if is_dark() {
+        (alpha(hex(WHITE), 0.14), alpha(hex(WHITE), 0.06))
+    } else {
+        (alpha(hex(WHITE), 0.94), alpha(hex(WHITE), 0.72))
+    };
+    glass_sheen(top, bottom)
+}
+/// The faint light edge inside a glass card's outline, drawn over its fill and under its content.
+pub fn glass_edge() -> Vec<BoxShadow> {
+    if !liquid_glass() {
+        return Vec::new();
+    }
+    vec![inner_hairline(alpha(
+        hex(WHITE),
+        if is_dark() { 0.38 } else { 0.52 },
+    ))]
+}
 /// The fill of what rests in the sidebar in a frame of its own (a group of favorites), its edge
 /// [`line`]: about halfway from the frame to [`here_fill`].
 pub fn tray() -> Rgba {
-    alpha(hex(0xffffff), if is_dark() { 0.025 } else { 0.4 })
+    if liquid_glass() {
+        alpha(hex(0xffffff), 0.10)
+    } else {
+        alpha(hex(0xffffff), if is_dark() { 0.025 } else { 0.4 })
+    }
 }
 /// Paper: file list, preview.
 pub fn surface() -> Rgba {
@@ -1749,6 +1888,9 @@ pub fn surface() -> Rgba {
 /// Overlays: menus, tooltips, dialogs. In the dark theme they take the background tint, when one
 /// is set, like the sidebar (#798); the light theme's stay white.
 pub fn overlay() -> Rgba {
+    if liquid_glass() {
+        return alpha(hex(0x100e2a), 0.86);
+    }
     if is_dark() {
         let value = OVERLAY_TINT.load(Ordering::Relaxed);
         if value != NO_ACCENT {
@@ -2244,9 +2386,20 @@ pub fn elev_2() -> Vec<BoxShadow> {
         32.,
     );
     if is_dark() && !mica() {
-        vec![dark_outline(), drop, inner_hairline(line())]
+        vec![
+            dark_outline(),
+            drop,
+            inner_hairline(alpha(p().ink, if liquid_glass() { 0.22 } else { p().a_line })),
+        ]
     } else {
-        vec![hairline(line()), drop]
+        vec![
+            hairline(if liquid_glass() {
+                alpha(p().ink, 0.22)
+            } else {
+                line()
+            }),
+            drop,
+        ]
     }
 }
 /// Tooltips: lighter than menus. No dark outline (on a small label it reads as a black ring), a
@@ -2255,7 +2408,7 @@ pub fn elev_2() -> Vec<BoxShadow> {
 pub fn elev_tooltip() -> Vec<BoxShadow> {
     let drop = drop_shadow(alpha(p().veil, if is_dark() { 0.22 } else { 0.08 }), 2., 8.);
     if is_dark() {
-        vec![inner_hairline(alpha(p().ink, 0.08)), drop]
+        vec![inner_hairline(alpha(p().ink, if liquid_glass() { 0.22 } else { 0.08 })), drop]
     } else {
         vec![light_edge(0.12, 1.5), drop]
     }
@@ -2277,7 +2430,7 @@ pub fn elev_float() -> Vec<BoxShadow> {
         vec![
             drop_shadow(alpha(p().veil, 0.22), 1., 2.),
             drop_shadow(alpha(p().veil, 0.18), 3., 6.),
-            inner_hairline(alpha(p().ink, FLOAT_EDGE)),
+            inner_hairline(alpha(p().ink, if liquid_glass() { 0.22 } else { FLOAT_EDGE })),
         ]
     } else {
         vec![
@@ -2304,7 +2457,7 @@ pub fn elev_menu() -> Vec<BoxShadow> {
         vec![
             drop_shadow(alpha(p().veil, 0.22), 1., 2.),
             drop_shadow(alpha(p().veil, 0.24), 6., 12.),
-            inner_hairline(alpha(p().ink, MENU_EDGE)),
+            inner_hairline(alpha(p().ink, if liquid_glass() { 0.22 } else { MENU_EDGE })),
         ]
     } else {
         vec![

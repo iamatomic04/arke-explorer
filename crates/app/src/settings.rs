@@ -402,6 +402,7 @@ pub(crate) enum DarkShade {
     Black,
     Gray,
     Pure,
+    LiquidGlass,
 }
 
 /// Whose icons files, folders and drives have (#500).
@@ -2565,7 +2566,11 @@ mod tests {
     fn dark_shade_defaults_to_black() {
         let old = parse_settings(br#"{"theme": "dark"}"#, Path::new("settings.json")).unwrap();
         assert_eq!(old.dark_shade, DarkShade::Black);
-        for (written, shade) in [("gray", DarkShade::Gray), ("pure", DarkShade::Pure)] {
+        for (written, shade) in [
+            ("gray", DarkShade::Gray),
+            ("pure", DarkShade::Pure),
+            ("liquid_glass", DarkShade::LiquidGlass),
+        ] {
             let file = format!(r#"{{"dark_shade": "{written}"}}"#);
             let read = parse_settings(file.as_bytes(), Path::new("settings.json")).unwrap();
             assert_eq!(read.dark_shade, shade);

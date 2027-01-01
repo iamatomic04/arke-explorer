@@ -1034,7 +1034,7 @@ fn tabs_picture(place: TabsAt, here: bool) -> Div {
         .rounded(theme::r_4())
         .border_1()
         .border_color(theme::line_strong())
-        .bg(theme::card())
+        .bg(theme::card_fill())
         .overflow_hidden()
         .flex()
         .flex_col()

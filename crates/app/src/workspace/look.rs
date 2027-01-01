@@ -29,6 +29,7 @@ pub(super) const fn dark_style(shade: crate::settings::DarkShade) -> theme::Dark
         DarkShade::Black => theme::DarkStyle::Black,
         DarkShade::Gray => theme::DarkStyle::Gray,
         DarkShade::Pure => theme::DarkStyle::Pure,
+        DarkShade::LiquidGlass => theme::DarkStyle::LiquidGlass,
     }
 }
 
